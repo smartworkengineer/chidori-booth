@@ -539,7 +539,7 @@ function demoAnswer(isGreet) {
 function demoVoice(t) { const syl = Math.pow(Math.abs(Math.sin(t * 9.3)), .6); return clamp((.5 + .25 * Math.sin(t * 13.1) + .18 * Math.sin(t * 7.3 + 1)) * syl); }
 
 // ===================== 그리기 루프 =====================
-let open = 0, width = .5, lastT = now();
+let open = 0, width = .5, lastT = now(), lastVoiceAt = 0;
 function frame() {
   const tm = now(), dt = Math.min(.1, (tm - lastT) / 1000); lastT = tm;
   const t = tm / 1000;
@@ -595,7 +595,13 @@ function frame() {
   }
   // 자막: 치돌이가 말하는 속도에 맞춰 한 글자씩 (소리가 날 때 초당 약 8.5자, 쉴 때는 천천히)
   if (!DEMO && turn && turn.mode !== '인사' && turn.answer) {
-    if (speaking) turn.shown = Math.min(turn.answer.length, turn.shown + dt * (rv > .05 ? 8.5 : 3));
+    if (speaking) {
+      // 목소리가 나는 동안(음절 사이 짧은 끊김 포함)은 말하기 속도에 맞춰, 문장 사이 쉼에서는 천천히
+      if (rv > .04) lastVoiceAt = tm;
+      const voiced = tm - lastVoiceAt < 380, spd = Number(SV.speed) || 1;
+      if (turn.shown < 2 && voiced) turn.shown = 2;                        // 첫 글자는 소리와 함께 바로
+      turn.shown = Math.min(turn.answer.length, turn.shown + dt * (voiced ? 11 * spd : 1.5));
+    }
     else if (!thinking) turn.shown = turn.answer.length;
     const txt = turn.answer.slice(0, Math.floor(turn.shown));
     if ($('aText').textContent !== txt) { $('aText').textContent = txt; fitAnswer(); }
