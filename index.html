@@ -11,7 +11,13 @@ html,body{width:100%;height:100%;overflow:hidden;background:#E9EEF8}
 body{font-family:'Pretendard','Noto Sans KR','Noto Sans CJK KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif;-webkit-font-smoothing:antialiased;color:#111;user-select:none}
 #app{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;
   background:#F5F8FE radial-gradient(circle,#D5DEEE 2px,transparent 2.5px) 0 0/36px 36px}
-header{position:absolute;left:0;top:0;width:1920px;height:112px;background:#fff;border-bottom:4px solid #111;display:flex;align-items:center;justify-content:space-between;padding:0 70px}
+header{position:absolute;left:0;top:0;width:1920px;height:112px;background:#fff;border-bottom:4px solid #111;display:flex;align-items:center;justify-content:space-between;padding:0 150px 0 70px}
+.hright{display:flex;align-items:center;gap:28px}
+#refreshBtn{display:flex;align-items:center;gap:10px;height:60px;padding:0 24px 0 18px;font:inherit;font-size:24px;font-weight:700;color:#111;background:#fff;border:4px solid #111;border-radius:999px;cursor:pointer;letter-spacing:-.5px}
+#refreshBtn:active{transform:translateY(2px)}
+#refreshBtn svg{width:30px;height:30px}
+#refreshBtn.busy svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 .brand{font-size:46px;font-weight:800;letter-spacing:-1.5px;display:flex;align-items:center;gap:16px}
 .brand i{width:22px;height:22px;border-radius:50%;background:#2B63F3;border:4px solid #111;display:inline-block}
 .tagline{font-size:32px;font-weight:600;color:#3A4560;letter-spacing:-.6px}
@@ -62,7 +68,7 @@ header{position:absolute;left:0;top:0;width:1920px;height:112px;background:#fff;
 </head>
 <body>
 <div id="app">
-  <header><div class="brand"><i></i><span id="company">OO솔루션</span></div><div class="tagline" id="tagline">AI 치돌이에게 물어보세요</div></header>
+  <header><div class="brand"><i></i><span id="company">OO솔루션</span></div><div class="hright"><div class="tagline" id="tagline">AI 치돌이에게 물어보세요</div><button id="refreshBtn" title="시트 내용 다시 읽기"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>새로고침</button></div></header>
   <div id="halo"></div>
   <div class="ring" id="r0"></div><div class="ring" id="r1"></div><div class="ring" id="r2"></div>
   <svg id="chi" viewBox="-80 -40 960 940">
@@ -272,7 +278,7 @@ async function connect() {
       const tr = { model: sessionInfo.transcribeModel || 'gpt-4o-transcribe' };
       if (sessionInfo.hints) tr.prompt = sessionInfo.hints;
       send({ type: 'session.update', session: { type: 'realtime', audio: { input: { turn_detection: null, transcription: tr } } } });
-      connectedAt = now(); setState('idle'); $('conn').textContent = '';
+      connectedAt = now(); setState('idle'); if ($('conn').textContent === '연결 재시도 중…') $('conn').textContent = '';
     };
     ch.onmessage = e => { try { onServerEvent(JSON.parse(e.data)); } catch (err) { console.warn(err); } };
     p.onconnectionstatechange = () => {
@@ -346,7 +352,7 @@ function finishTurn() {
   if (!DEMO && turn && turn.mode !== '인사' && turn.answer) { $('aText').textContent = turn.answer; fitAnswer(); }  // 끝나면 자막 전부 표시
   turn = null;
   clearTimeout(idleTimer);
-  idleTimer = setTimeout(() => { if (state === 'idle') { showAttract(); if (!DEMO) connect(); } }, (SV.idleSeconds || 60) * 1000);
+  idleTimer = setTimeout(() => { if (state === 'idle') { showAttract(); if (!DEMO) refreshSheet(true); } }, (SV.idleSeconds || 60) * 1000);
 }
 
 // ===================== 누르고 말하기 =====================
@@ -457,6 +463,25 @@ $('aClose').onclick = hideAdmin;
 $('aReconnect').onclick = () => { hideAdmin(); showAttract(); connect(); };
 $('aGreet').onclick = () => { hideAdmin(); greet(); };
 $('aReset').onclick = () => { saveStore({}); location.reload(); };
+
+// ===================== 시트 다시 읽기 (새로고침 버튼) =====================
+let refreshing = false, connMsgTimer = null;
+function connMsg(t, ms) { clearTimeout(connMsgTimer); $('conn').textContent = t; if (ms) connMsgTimer = setTimeout(() => { if ($('conn').textContent === t) $('conn').textContent = ''; }, ms); }
+async function refreshSheet(quiet) {
+  if (refreshing) return;
+  if (DEMO) { if (!quiet) connMsg('데모 모드에서는 시트를 읽지 않아요', 3000); return; }
+  if (['listening', 'thinking', 'speaking'].includes(state)) { if (!quiet) connMsg('대화가 끝난 뒤에 다시 눌러 주세요', 3000); return; }
+  refreshing = true; $('refreshBtn').classList.add('busy');
+  if (!quiet) connMsg('시트를 다시 읽는 중…');
+  let ok = true;
+  try { const j = await api('config'); SV = Object.assign(SV, j.config); applyConfig(); }
+  catch (e) { ok = false; lastError = new Date().toLocaleTimeString() + ' 시트 읽기 실패: ' + e.message; if (!quiet) connMsg('시트를 읽지 못했어요: ' + e.message, 6000); }
+  try { if (micTrack) { showAttract(); await connect(); } } finally {     // 새 연결 = 새 지시문(상품자료·말투·규칙 반영)
+    refreshing = false; $('refreshBtn').classList.remove('busy');
+    if (ok && !quiet && state !== 'error') connMsg('시트 내용을 반영했어요', 3000);
+  }
+}
+$('refreshBtn').addEventListener('click', e => { e.stopPropagation(); refreshSheet(false); });
 
 // ===================== 시작 =====================
 async function boot() {
