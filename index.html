@@ -35,6 +35,7 @@ header{position:absolute;left:0;top:0;width:1920px;height:112px;background:#fff;
 .q{background:#FFF3C4;font-size:40px}
 .q b{background:#fff}
 #greet{left:880px;top:180px}
+#greetText{white-space:pre-line}
 #a{left:880px;top:330px;max-height:500px;overflow:hidden}
 #q{right:80px;top:170px;max-width:820px}
 #chipsWrap{position:absolute;left:880px;top:520px;width:960px}
@@ -95,6 +96,7 @@ header{position:absolute;left:0;top:0;width:1920px;height:112px;background:#fff;
       <path id="mouth" d="M332 441 L487 441" fill="#111"/>
       <ellipse id="tongue" cx="410" cy="470" rx="0" ry="0" fill="#FF8A9A" stroke="none"/>
     </g>
+    <g id="zzz" fill="#2B63F3" stroke="#111" stroke-width="5" paint-order="stroke" font-family="Pretendard,sans-serif" font-weight="900" opacity="0"><text x="722" y="215" font-size="62">z</text><text x="768" y="150" font-size="82">z</text><text x="828" y="70" font-size="108">Z</text></g>
     <g id="think" stroke="#111" stroke-width="6" fill="#fff" opacity="0">
       <circle cx="742" cy="210" r="12"/><circle cx="782" cy="150" r="18"/><circle cx="826" cy="80" r="26"/>
     </g>
@@ -159,7 +161,7 @@ let SV = {                         // 시트에서 받아오는 설정
   idleSeconds: 60, buttonMode: 'hold'
 };
 let DEMO = params.has('demo');
-let state = 'boot';                // boot | connecting | idle | listening | thinking | speaking | error
+let state = 'boot';                // boot | sleep | connecting | idle | listening | thinking | speaking | error
 let stateAt = now();
 let lastError = '';
 let todayCount = 0;
@@ -185,7 +187,7 @@ async function api(action, payload = {}) {
 }
 
 // ===================== 화면 상태 =====================
-const COLORS = { idle: [43, 99, 243], connecting: [154, 166, 189], listening: [239, 68, 68], thinking: [139, 92, 246], speaking: [16, 185, 129], error: [154, 166, 189] };
+const COLORS = { sleep: [154, 166, 189], idle: [43, 99, 243], connecting: [154, 166, 189], listening: [239, 68, 68], thinking: [139, 92, 246], speaking: [16, 185, 129], error: [154, 166, 189] };
 let col = COLORS.idle.slice();
 let showConversation = false;
 
@@ -195,9 +197,12 @@ function setState(s) {
   const st = $('status'), btn = $('talkBtn'), lab = $('talkLabel');
   btn.classList.toggle('on', s === 'listening');
   btn.classList.toggle('off', s === 'connecting' || s === 'error' || s === 'boot');
-  const msgs = { boot: '준비 중이에요', connecting: '연결하고 있어요', idle: '버튼을 누르고 질문해 보세요', listening: '듣고 있어요', thinking: '답변을 준비 중이에요', speaking: '답변하고 있어요', error: '잠시 후 다시 시도해 주세요' };
+  const tog = SV.buttonMode === 'toggle';
+  const msgs = { boot: '준비 중이에요', sleep: '치돌이가 쉬고 있어요', connecting: '치돌이를 부르고 있어요', idle: tog ? '버저를 누르고 질문해 보세요' : '버저를 꾹 누르고 질문해 보세요', listening: '듣고 있어요', thinking: '답변을 준비 중이에요', speaking: '답변하고 있어요', error: '잠시 후 다시 시도해 주세요' };
   st.textContent = msgs[s] || '';
-  lab.textContent = s === 'listening' ? '듣고 있어요' : (s === 'speaking' ? '눌러서 끊고 질문' : '누르고 말하기');
+  lab.textContent = s === 'listening' ? '듣고 있어요' : (s === 'speaking' ? '눌러서 끊고 질문' : s === 'sleep' ? '한 번 눌러 깨우기' : s === 'connecting' ? '깨우고 있어요' : tog ? '누르고 말하기' : '꾹 누르고 말하기');
+  $('hint').textContent = s === 'sleep' ? '버저를 한 번 누르면 치돌이가 깨어나요' : s === 'connecting' ? '잠깐만 기다려 주세요' : tog ? '버저를 한 번 눌러 말하고, 다 말하면 한 번 더 누르세요' : '버저를 꾹 누른 채 말하고, 다 말하면 손을 떼세요';
+  paintGreet();
   const micOn = s === 'listening';
   $('mic').querySelector('s').style.background = micOn ? '#EF4444' : '#9AA6BD';
   $('micText').textContent = micOn ? '마이크 켜짐' : (s === 'speaking' ? '마이크 꺼짐 · 에코 방지' : '마이크 꺼짐');
@@ -207,7 +212,7 @@ function applyConfig() {
   $('company').textContent = SV.companyName;
   $('name').textContent = SV.characterName;
   $('tagline').textContent = `${SV.characterName}에게 물어보세요`;
-  $('greetText').textContent = SV.greeting;
+  paintGreet();
   $('gBadge').textContent = SV.characterName;
   const box = $('chips'); box.innerHTML = '';
   (SV.chips || []).slice(0, 4).forEach(t => {
@@ -217,9 +222,18 @@ function applyConfig() {
   });
 }
 
+// 첫 말풍선: 쉬는 중 / 깨우는 중 / 막 깨어남 / 평소 인사말
+let woke = false;
+function paintGreet() {
+  $('greetText').textContent = state === 'sleep' ? '지금 치돌이가 쉬고 있어요.\n톡톡 불러 주세요! 버저를 한 번 누르면 깨어나요.'
+    : woke && state === 'error' ? '연결이 잘 안 돼요. 다시 부르고 있으니 잠깐만 기다려 주세요.'
+    : woke && state === 'connecting' ? '치돌이를 부르고 있어요. 잠깐만 기다려 주세요.'
+    : woke ? (SV.buttonMode === 'toggle' ? '네, 저 왔어요!\n이제 버저를 누르고 말씀해 주세요.' : '네, 저 왔어요!\n이제 버저를 꾹 누른 채 말씀해 주세요.')
+    : SV.greeting;
+}
 function showAttract() {
   showConversation = false;
-  $('qText').textContent = ''; $('aText').textContent = '';
+  $('qText').textContent = ''; $('aText').textContent = ''; paintGreet();
 }
 function fitAnswer() {
   const a = $('a'); let fs = 44; a.style.fontSize = fs + 'px';
@@ -261,8 +275,9 @@ let connEngine = 'realtime', lastOutDeltaAt = 0, thinkTimer = null;   // connEng
 function send(ev) { if (dc && dc.readyState === 'open') dc.send(JSON.stringify(ev)); }
 function closePc() {
   try { if (connEngine === 'live' && dc && dc.readyState === 'open') dc.send(JSON.stringify({ type: 'session.close' })); } catch (e) {}
-  try { if (dc) dc.close(); } catch (e) {}
-  try { if (pc) pc.close(); } catch (e) {}
+  const d = dc, p = pc; if (d) d.onmessage = d.onopen = null;
+  setTimeout(() => { try { if (d) d.close(); } catch (e) {} try { if (p) p.close(); } catch (e) {} }, d && d.readyState === 'open' ? 400 : 0);   // 끊는다는 신호가 나갈 시간을 주고 닫아요
+  $('remote').srcObject = null;
   pc = null; dc = null; anR = null;
 }
 async function connect() {
@@ -364,6 +379,27 @@ function armThinkTimeout() {                                // GPT-Live는 '응�
   thinkTimer = setTimeout(() => { if (state === 'thinking' && turn && !turn.answer) { turn.error = turn.error || '응답 없음'; finishTurn(); } }, 9000);
 }
 
+// ---------- 요금 아끼기: 5분 동안 아무도 안 쓰면 연결을 끊고 쉬어요. 버저를 한 번 누르면 다시 연결해요 ----------
+let lastActive = now(), hiddenAt = 0;
+function sleep() {
+  if (turn) finishTurn();                                 // 가려진 탭에서 못 끝낸 대화는 기록하고 마무리
+  clearTimeout(idleTimer); clearTimeout(reconnectTimer); clearTimeout(thinkTimer);
+  closePc(); woke = false; showAttract(); $('conn').textContent = ''; setState('sleep');
+}
+function wake() {
+  if (state !== 'sleep') return;
+  lastActive = now(); woke = true; ensureCtx(); connect();
+  api('config').then(j => { SV = Object.assign(SV, j.config); applyConfig(); }).catch(() => {});   // 쉬는 동안 바뀐 시트 내용 반영
+}
+document.addEventListener('visibilitychange', () => { hiddenAt = document.hidden ? now() : 0; });
+setInterval(() => {
+  if (DEMO || pressing || refreshing || !micTrack || ['boot', 'sleep', 'connecting'].includes(state)) return;
+  const rest = now() - Math.max(lastActive, lastOutDeltaAt);
+  if (rest > (SV.idleMinutes || 5) * 60000 || (hiddenAt && now() - hiddenAt > 60000 && rest > 60000)) sleep();
+}, 5000);
+addEventListener('pagehide', closePc);
+$('chi').addEventListener('pointerdown', wake);           // 쉬는 치돌이를 톡 건드려도 깨어나요
+
 function scheduleReconnect(msg) {
   lastError = new Date().toLocaleTimeString() + ' ' + msg; console.warn(msg);
   setState('error'); $('conn').textContent = '연결 재시도 중…';
@@ -401,7 +437,7 @@ function onServerEvent(ev) {
 function newTurn(mode) {
   turn = { mode, question: '', answer: '', shown: 0, tRelease: 0, firstAudioMs: '', error: '', frags: [], audioT0: 0 };
   responseDone = false; audioStarted = false; quietSince = 0;
-  showConversation = true; clearTimeout(idleTimer);
+  showConversation = true; clearTimeout(idleTimer); lastActive = now(); woke = false;
   $('qText').textContent = ''; $('aText').textContent = ''; $('a').style.fontSize = '44px';
 }
 function startSpeaking() {
@@ -415,6 +451,7 @@ function startSpeaking() {
 function endSpeaking() { finishTurn(); }
 function finishTurn() {
   if (state === 'listening') return;
+  lastActive = now();
   setState(DEMO || (dc && dc.readyState === 'open') ? 'idle' : 'error');
   if (turn && turn.mode !== '인사' && (turn.question || turn.answer || turn.error)) {
     todayCount++;
@@ -432,6 +469,7 @@ function finishTurn() {
 let pressing = false, pressAt = 0, maxTimer = null;
 function pressStart() {
   if (pressing) return;
+  if (state === 'sleep') { wake(); return; }                // 첫 번째 누르기 = 깨우기
   if (state === 'speaking' || state === 'thinking') interrupt();
   if (state !== 'idle') return;
   pressing = true; pressAt = now();
@@ -449,7 +487,7 @@ function pressEnd() {
   if (DEMO) { demoRelease(held); return; }
   setTimeout(() => {
     micTrack.enabled = false;
-    if (held < 450) { if (connEngine !== 'live') send({ type: 'input_audio_buffer.clear' }); turn = null; setState('idle'); return; }
+    if (held < 450) { if (connEngine !== 'live') send({ type: 'input_audio_buffer.clear' }); turn = null; showAttract(); setState('idle'); paintGreet(); connMsg('버저를 꾹 누르고 있는 동안 말씀해 주세요', 4000); return; }
     if (connEngine === 'live') armThinkTimeout();          // GPT-Live: 조용해진 걸 듣고 스스로 대답해요
     else { send({ type: 'input_audio_buffer.commit' }); send({ type: 'response.create' }); }
     if (turn) turn.tRelease = now();
@@ -542,7 +580,7 @@ function showAdmin() {
 }
 function hideAdmin() { $('admin').classList.remove('show'); }
 $('aClose').onclick = hideAdmin;
-$('aReconnect').onclick = () => { hideAdmin(); showAttract(); connect(); };
+$('aReconnect').onclick = () => { hideAdmin(); showAttract(); lastActive = now(); connect(); };
 $('aGreet').onclick = () => { hideAdmin(); greet(); };
 $('aReset').onclick = () => { saveStore({}); location.reload(); };
 
@@ -558,7 +596,7 @@ async function refreshSheet(quiet) {
   let ok = true;
   try { const j = await api('config'); SV = Object.assign(SV, j.config); applyConfig(); }
   catch (e) { ok = false; lastError = new Date().toLocaleTimeString() + ' 시트 읽기 실패: ' + e.message; if (!quiet) connMsg('시트를 읽지 못했어요: ' + e.message, 6000); }
-  try { if (micTrack) { showAttract(); await connect(); } } finally {     // 새 연결 = 새 지시문(상품자료·말투·규칙 반영)
+  try { if (micTrack && state !== 'sleep') { showAttract(); if (!quiet) lastActive = now(); await connect(); } } finally {     // 새 연결 = 새 지시문(상품자료·말투·규칙 반영)
     refreshing = false; $('refreshBtn').classList.remove('busy');
     if (ok && !quiet && state !== 'error') connMsg('시트 내용을 반영했어요', 3000);
   }
@@ -594,7 +632,7 @@ $('startBtn').onclick = async () => {
     anM = mkAnalyser(micStream);
   } catch (e) { $('startErr').textContent = '마이크를 쓸 수 없어요. 브라우저 주소창 왼쪽에서 마이크를 허용해 주세요. (' + e.name + ')'; return; }
   $('start').classList.remove('show');
-  connect();
+  lastActive = now(); connect();
 };
 
 // ===================== 데모 모드 =====================
@@ -656,13 +694,16 @@ function frame() {
   // 팔
   let aR = speaking ? -8 * Math.sin(t * 2.7) - 10 * rv : 0, aL = speaking ? 8 * Math.sin(t * 3.1) : 0;
   if (listening) aR = -105;
+  $('zzz').setAttribute('opacity', state === 'sleep' ? 1 : 0);
+  [...$('zzz').children].forEach((el, i) => el.setAttribute('opacity', .25 + .75 * Math.max(0, Math.sin(t * 1.6 - i * .9))));
   if (state === 'idle' && !showConversation) aR = (Math.floor(t / 6) % 2 === 0 && (t % 6) < 2.2) ? -118 + 18 * Math.sin(t * 9) : 0;  // 가끔 손 흔들기
   $('armR').setAttribute('transform', `rotate(${aR} 646 515)`);
   $('armL').setAttribute('transform', `rotate(${aL} 160 515)`);
   // 눈
   const ph = t % 3.4, bl = ph < .14 ? Math.max(.12, Math.abs(ph - .07) / .07) : 1;
+  const asleep = state === 'sleep';
   const ex = thinking ? 8 : 0, ey = thinking ? -10 : 0;
-  [['eyeL', 256, 385], ['eyeR', 562, 383]].forEach(([id, x, y]) => { const e = $(id); e.setAttribute('cx', x + ex); e.setAttribute('cy', y + ey); e.setAttribute('ry', 11 * bl); e.setAttribute('rx', listening ? 13 : 11); });
+  [['eyeL', 256, 385], ['eyeR', 562, 383]].forEach(([id, x, y]) => { const e = $(id); e.setAttribute('cx', x + ex); e.setAttribute('cy', y + ey); e.setAttribute('ry', asleep ? 5 : 11 * bl); e.setAttribute('rx', asleep ? 24 : listening ? 13 : 11); });
   // 입 (말소리 크기 = 벌어짐, 소리 밝기 = 넓이)
   const tgtOpen = speaking ? clamp((rv - .06) / .6) : 0;
   open = lerp(open, tgtOpen, clamp(dt * (tgtOpen > open ? 28 : 16)));
@@ -702,8 +743,9 @@ function frame() {
   // 말풍선
   const conv = showConversation;
   $('greet').style.opacity = conv ? 0 : 1;
-  $('chipsWrap').style.opacity = conv ? 0 : 1;
-  $('chipsWrap').style.pointerEvents = conv ? 'none' : 'auto';
+  const chipsOff = conv || state === 'sleep' || state === 'connecting';
+  $('chipsWrap').style.opacity = chipsOff ? 0 : 1;
+  $('chipsWrap').style.pointerEvents = chipsOff ? 'none' : 'auto';
   $('q').style.opacity = conv && $('qText').textContent ? 1 : 0;
   const aShow = conv && (state === 'thinking' || $('aText').textContent);
   $('a').style.opacity = aShow ? 1 : 0;
@@ -718,6 +760,7 @@ boot();
 window.__shot = function (s) {
   demoStop(); $('start').classList.remove('show');
   if (s === 'idle') { showAttract(); setState('idle'); }
+  if (s === 'sleep') { showAttract(); setState('sleep'); }
   if (s === 'listening') { newTurn('음성'); turn.question = DEMO_Q.slice(0, 9); $('qText').textContent = turn.question; setState('listening'); }
   if (s === 'thinking') { newTurn('음성'); turn.question = DEMO_Q; $('qText').textContent = DEMO_Q; setState('thinking'); }
   if (s === 'speaking') { newTurn('음성'); turn.question = DEMO_Q; $('qText').textContent = DEMO_Q; turn.answer = DEMO_A.slice(0, 52); $('aText').textContent = turn.answer; setState('speaking'); }
