@@ -256,9 +256,11 @@ function brightnessOf(an) {           // 0 = 둥근 모음(ㅗ,ㅜ), 1 = 넓은 
 let pc = null, dc = null, sessionInfo = null, connectedAt = 0, connecting = false;
 let turn = null, responseDone = false, audioStarted = false, quietSince = 0;
 let idleTimer = null, reconnectTimer = null;
+let connEngine = 'realtime', lastOutDeltaAt = 0, thinkTimer = null;   // connEngine: 'realtime' 또는 'live'(GPT-Live)
 
 function send(ev) { if (dc && dc.readyState === 'open') dc.send(JSON.stringify(ev)); }
 function closePc() {
+  try { if (connEngine === 'live' && dc && dc.readyState === 'open') dc.send(JSON.stringify({ type: 'session.close' })); } catch (e) {}
   try { if (dc) dc.close(); } catch (e) {}
   try { if (pc) pc.close(); } catch (e) {}
   pc = null; dc = null; anR = null;
@@ -268,6 +270,8 @@ async function connect() {
   connecting = true; clearTimeout(reconnectTimer);
   closePc(); setState('connecting');
   try {
+    connEngine = SV.engine === 'live' ? 'live' : 'realtime';
+    if (connEngine === 'live') { await startLive(); return; }
     sessionInfo = await api('session');
     const p = new RTCPeerConnection(); pc = p;
     p.ontrack = e => { const st = e.streams[0]; $('remote').srcObject = st; $('remote').play().catch(() => {}); anR = mkAnalyser(st); };
@@ -294,6 +298,72 @@ async function connect() {
     scheduleReconnect(e.message || String(e));
   } finally { connecting = false; }
 }
+// ---------- GPT-Live (한국어 목소리 noeul 등) ----------
+// 브라우저가 만든 연결 요청을 Apps Script가 OpenAI에 대신 전달해요. 버저를 누를 때만 마이크 소리가 나가고,
+// 손을 떼면 조용해진 것을 듣고 치돌이가 바로 대답해요.
+function waitIce(p, ms) {
+  return new Promise(res => {
+    if (p.iceGatheringState === 'complete') return res();
+    const t = setTimeout(res, ms);
+    p.addEventListener('icegatheringstatechange', () => { if (p.iceGatheringState === 'complete') { clearTimeout(t); res(); } });
+  });
+}
+async function startLive() {
+  const p = new RTCPeerConnection(); pc = p;
+  p.ontrack = e => { const st = e.streams[0]; $('remote').srcObject = st; $('remote').play().catch(() => {}); anR = mkAnalyser(st); };
+  micTrack.enabled = false;
+  p.addTrack(micTrack, micStream);
+  const ch = p.createDataChannel('oai-events'); dc = ch;
+  let started = false;
+  const ready = () => {
+    if (started || p !== pc) return; started = true;
+    connectedAt = now(); setState('idle');
+    if ($('conn').textContent === '연결 재시도 중…') $('conn').textContent = '';
+  };
+  ch.onopen = () => setTimeout(ready, 4000);          // session.started 가 늦어도 4초 뒤엔 준비 완료로
+  ch.onmessage = e => { try { const ev = JSON.parse(e.data); if (ev.type === 'session.started') ready(); onLiveEvent(ev); } catch (err) { console.warn(err); } };
+  p.onconnectionstatechange = () => {
+    if (p !== pc) return;
+    if (p.connectionState === 'failed' || p.connectionState === 'disconnected') scheduleReconnect('연결이 끊겼어요');
+  };
+  const offer = await p.createOffer(); await p.setLocalDescription(offer);
+  await waitIce(p, 2500);
+  const r = await api('live', { sdp: p.localDescription.sdp });
+  if (p !== pc) return;
+  sessionInfo = { model: r.model, voice: r.voice, engine: 'live' };
+  await p.setRemoteDescription({ type: 'answer', sdp: r.answer });
+}
+function onLiveEvent(ev) {
+  const t = ev.type || '';
+  if (t === 'session.input_transcript.delta') {
+    if (turn && turn.mode === '음성') { turn.question += ev.delta || ''; $('qText').textContent = turn.question; }
+  }
+  else if (t === 'session.output_transcript.delta') {
+    if (state === 'listening') return;                 // 손님이 말하는 중이면 이전 답의 남은 조각은 버림
+    lastOutDeltaAt = now();
+    if (!turn) { if (state !== 'idle') return; newTurn('자동'); turn.tRelease = now(); setState('thinking'); }
+    const d = ev.delta || '';
+    turn.answer += d;
+    if (typeof ev.start_ms === 'number') turn.frags.push({ t: ev.start_ms, n: d.length });
+  }
+  else if (t === 'session.delegation.created') {           // 백엔드가 없으니 자료로 바로 답하게
+    send({ type: 'session.instructions.append', delegation_id: ev.delegation && ev.delegation.id,
+      content: '백엔드 작업 없이 자료에 있는 내용으로 바로 답하고, 자료에 없으면 담당자 연결 문구로 안내해.' });
+  }
+  else if (t === 'session.closed') { if (dc && pc) scheduleReconnect('GPT-Live 세션이 끝났어요' + (ev.reason ? ' (' + ev.reason + ')' : '')); }
+  else if (t === 'error') {
+    const m = (ev.error && (ev.error.message || ev.error.code)) || 'error';
+    lastError = new Date().toLocaleTimeString() + ' ' + m; console.warn('live error', ev);
+    if (turn) turn.error = m;
+    if (state === 'thinking') finishTurn();
+  }
+}
+function liveSay(content) { send({ type: 'session.instructions.append', content }); }
+function armThinkTimeout() {                                // GPT-Live는 '응답 끝' 신호가 없어서, 대답이 안 오면 9초 뒤 정리
+  clearTimeout(thinkTimer);
+  thinkTimer = setTimeout(() => { if (state === 'thinking' && turn && !turn.answer) { turn.error = turn.error || '응답 없음'; finishTurn(); } }, 9000);
+}
+
 function scheduleReconnect(msg) {
   lastError = new Date().toLocaleTimeString() + ' ' + msg; console.warn(msg);
   setState('error'); $('conn').textContent = '연결 재시도 중…';
@@ -329,7 +399,7 @@ function onServerEvent(ev) {
 }
 
 function newTurn(mode) {
-  turn = { mode, question: '', answer: '', shown: 0, tRelease: 0, firstAudioMs: '', error: '' };
+  turn = { mode, question: '', answer: '', shown: 0, tRelease: 0, firstAudioMs: '', error: '', frags: [], audioT0: 0 };
   responseDone = false; audioStarted = false; quietSince = 0;
   showConversation = true; clearTimeout(idleTimer);
   $('qText').textContent = ''; $('aText').textContent = ''; $('a').style.fontSize = '44px';
@@ -338,6 +408,8 @@ function startSpeaking() {
   if (audioStarted) return;
   audioStarted = true;
   if (turn && turn.tRelease) turn.firstAudioMs = Math.round(now() - turn.tRelease);
+  if (turn) turn.audioT0 = now();
+  clearTimeout(thinkTimer);
   setState('speaking');
 }
 function endSpeaking() { finishTurn(); }
@@ -346,7 +418,8 @@ function finishTurn() {
   setState(DEMO || (dc && dc.readyState === 'open') ? 'idle' : 'error');
   if (turn && turn.mode !== '인사' && (turn.question || turn.answer || turn.error)) {
     todayCount++;
-    const payload = { mode: turn.mode, question: turn.question, answer: turn.answer, latencyMs: turn.firstAudioMs, error: turn.error };
+    clearTimeout(thinkTimer);
+    const payload = { mode: turn.mode + (connEngine === 'live' ? ' · Live' : ''), question: turn.question, answer: turn.answer, latencyMs: turn.firstAudioMs, error: turn.error };
     if (!DEMO) api('log', payload).catch(e => { lastError = '로그 저장 실패: ' + e.message; });
   }
   if (!DEMO && turn && turn.mode !== '인사' && turn.answer) { $('aText').textContent = turn.answer; fitAnswer(); }  // 끝나면 자막 전부 표시
@@ -364,7 +437,7 @@ function pressStart() {
   pressing = true; pressAt = now();
   newTurn('음성');
   if (DEMO) { demoListen(); return; }
-  send({ type: 'input_audio_buffer.clear' });
+  if (connEngine !== 'live') send({ type: 'input_audio_buffer.clear' });
   micTrack.enabled = true;
   setState('listening');
   clearTimeout(maxTimer); maxTimer = setTimeout(pressEnd, 30000);
@@ -376,15 +449,19 @@ function pressEnd() {
   if (DEMO) { demoRelease(held); return; }
   setTimeout(() => {
     micTrack.enabled = false;
-    if (held < 450) { send({ type: 'input_audio_buffer.clear' }); turn = null; setState('idle'); return; }
-    send({ type: 'input_audio_buffer.commit' });
-    send({ type: 'response.create' });
+    if (held < 450) { if (connEngine !== 'live') send({ type: 'input_audio_buffer.clear' }); turn = null; setState('idle'); return; }
+    if (connEngine === 'live') armThinkTimeout();          // GPT-Live: 조용해진 걸 듣고 스스로 대답해요
+    else { send({ type: 'input_audio_buffer.commit' }); send({ type: 'response.create' }); }
     if (turn) turn.tRelease = now();
     setState('thinking');
   }, 280);
 }
 function interrupt() {
   if (DEMO) { demoStop(); setState('idle'); return; }
+  if (connEngine === 'live') {                            // GPT-Live는 손님 목소리를 들으면 스스로 멈춰요
+    if (turn) { turn.error = turn.error || '참관객이 중간에 끊음'; finishTurn(); }
+    setState('idle'); return;
+  }
   send({ type: 'response.cancel' });
   send({ type: 'output_audio_buffer.clear' });
   if (turn) { turn.error = turn.error || '참관객이 중간에 끊음'; finishTurn(); }
@@ -396,8 +473,11 @@ function askText(text) {
   newTurn('추천 질문');
   turn.question = text; $('qText').textContent = text;
   if (DEMO) { demoAnswer(); return; }
-  send({ type: 'conversation.item.create', item: { type: 'message', role: 'user', content: [{ type: 'input_text', text }] } });
-  send({ type: 'response.create' });
+  if (connEngine === 'live') { liveSay(`손님이 화면의 추천 질문 버튼을 눌렀어. 질문: "${text}" 지금 바로 이 질문에 답해.`); armThinkTimeout(); }
+  else {
+    send({ type: 'conversation.item.create', item: { type: 'message', role: 'user', content: [{ type: 'input_text', text }] } });
+    send({ type: 'response.create' });
+  }
   turn.tRelease = now();
   setState('thinking');
 }
@@ -405,7 +485,9 @@ function greet() {
   if (state !== 'idle') return;
   newTurn('인사'); showConversation = false;
   if (DEMO) { demoAnswer(true); return; }
-  send({ type: 'response.create', response: { instructions: `아래 인사말을 밝고 친근하게 그대로 말해. 다른 말은 덧붙이지 마.\n"${SV.greeting}"` } });
+  const say = `아래 인사말을 밝고 친근하게 그대로 말해. 다른 말은 덧붙이지 마.\n"${SV.greeting}"`;
+  if (connEngine === 'live') { liveSay('지금 바로 ' + say); armThinkTimeout(); }
+  else send({ type: 'response.create', response: { instructions: say } });
   turn.tRelease = now();
   setState('thinking');
 }
@@ -449,7 +531,7 @@ function showAdmin() {
   const lines = [
     '상태: ' + state + (DEMO ? ' (데모 모드)' : ''),
     '웹 앱: ' + (CFG.url || '-'),
-    '모델: ' + (sessionInfo ? sessionInfo.model : '-'),
+    '엔진: ' + (connEngine === 'live' ? 'GPT-Live' : '기존(Realtime)') + ' · 모델: ' + (sessionInfo ? sessionInfo.model : '-') + ' · 목소리: ' + (sessionInfo ? sessionInfo.voice : '-'),
     '이 화면에서 처리한 질문: ' + todayCount + '건',
     '연결된 USB 버저(게임패드 방식): ' + (padNames().join(', ') || '없음 (키보드 방식 버튼은 여기 안 보여도 정상)'),
     '마지막 오류: ' + (lastError || '없음'),
@@ -550,7 +632,8 @@ function frame() {
   else { rv = levelOf(anR); mv = state === 'listening' ? levelOf(anM) : 0; br = brightnessOf(anR); }
   if (!DEMO && state === 'thinking' && rv > .12) startSpeaking();
   if (!DEMO && state === 'speaking') {         // output_audio_buffer.stopped 이 안 오는 경우 대비
-    if (rv < .03) { if (!quietSince) quietSince = tm; if (responseDone && tm - quietSince > 1100) endSpeaking(); }
+    const doneish = responseDone || (connEngine === 'live' && tm - lastOutDeltaAt > 900);
+    if (rv < .03) { if (!quietSince) quietSince = tm; if (doneish && tm - quietSince > 1100) endSpeaking(); }
     else quietSince = 0;
   }
   // 색
@@ -598,9 +681,15 @@ function frame() {
     if (speaking) {
       // 목소리가 나는 동안(음절 사이 짧은 끊김 포함)은 말하기 속도에 맞춰, 문장 사이 쉼에서는 천천히
       if (rv > .04) lastVoiceAt = tm;
-      const voiced = tm - lastVoiceAt < 380, spd = Number(SV.speed) || 1;
-      if (turn.shown < 2 && voiced) turn.shown = 2;                        // 첫 글자는 소리와 함께 바로
-      turn.shown = Math.min(turn.answer.length, turn.shown + dt * (voiced ? 11 * spd : 1.5));
+      if (turn.frags.length && turn.audioT0) {                              // GPT-Live: 소리 시각표대로
+        const el = tm - turn.audioT0 + 120, ms0 = turn.frags[0].t; let n = 0;
+        for (const f of turn.frags) { if (f.t - ms0 <= el) n += f.n; else break; }
+        turn.shown = Math.max(turn.shown, Math.min(turn.answer.length, n));
+      } else {
+        const voiced = tm - lastVoiceAt < 380, spd = Number(SV.speed) || 1;
+        if (turn.shown < 2 && voiced) turn.shown = 2;                      // 첫 글자는 소리와 함께 바로
+        turn.shown = Math.min(turn.answer.length, turn.shown + dt * (voiced ? 11 * spd : 1.5));
+      }
     }
     else if (!thinking) turn.shown = turn.answer.length;
     const txt = turn.answer.slice(0, Math.floor(turn.shown));
