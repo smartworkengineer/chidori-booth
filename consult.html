@@ -86,7 +86,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
 <aside style="width: 304px; flex: none; box-sizing: border-box; background: linear-gradient(180deg, #E6EEFF, #D5E2FF); border-radius: 0 30px 0 0; display: flex; flex-direction: column; padding: 14px 20px 22px">
 <img src="/_blob/e9f7d7082c415423e88509218761158b" data-face="chi_point" alt="AI 치돌이" style="align-self: center; width: 250px; height: 244px; flex: none">
 <div style="flex: none; position: relative; margin-top: 10px; background: #ffffff; border-radius: 24px; padding: 20px 20px 22px; box-shadow: 0 10px 30px rgba(28,52,110,.08)"><svg width="30" height="18" viewBox="0 0 30 18" aria-hidden="true" style="position: absolute; left: 116px; top: -16px"><path d="M2 18L15 1L28 18Z" fill="#ffffff"></path></svg>
-<sc-if value="{{ noTalk }}"><p style="margin: 0; font-size: 21px; line-height: 1.48; font-weight: 700">{{ say }}</p><p style="margin: 10px 0 0; font-size: 20px; line-height: 1.48; font-weight: 700; color: #0B46D6">{{ ask }}</p></sc-if><sc-if value="{{ talking }}"><div aria-live="polite"><p data-q="1" style="{{ qStyle }}">{{ qText }}</p><p data-a="1" style="margin: 0; min-height: 28px; max-height: 340px; overflow: hidden; font-size: 19px; line-height: 1.5; font-weight: 700">{{ aText }}</p></div></sc-if>
+<sc-if value="{{ resting }}"><p style="margin: 0; font-size: 21px; line-height: 1.48; font-weight: 700">지금 치돌이가 쉬고 있어요.</p><p style="margin: 10px 0 0; font-size: 20px; line-height: 1.48; font-weight: 700; color: #0B46D6">톡톡 불러 주세요! 버저를 한 번 누르면 깨어나요.</p></sc-if><sc-if value="{{ waking }}"><p style="margin: 0; font-size: 21px; line-height: 1.48; font-weight: 700">치돌이를 부르고 있어요.</p><p style="margin: 10px 0 0; font-size: 20px; line-height: 1.48; font-weight: 700; color: #0B46D6">잠깐만 기다려 주세요.</p></sc-if><sc-if value="{{ woke }}"><p style="margin: 0; font-size: 21px; line-height: 1.48; font-weight: 700">네, 저 왔어요!</p><p style="margin: 10px 0 0; font-size: 20px; line-height: 1.48; font-weight: 700; color: #0B46D6">{{ holdText }}</p></sc-if><sc-if value="{{ hello }}"><p style="margin: 0; font-size: 21px; line-height: 1.48; font-weight: 700">{{ say }}</p><p style="margin: 10px 0 0; font-size: 20px; line-height: 1.48; font-weight: 700; color: #0B46D6">{{ ask }}</p></sc-if><sc-if value="{{ talking }}"><div aria-live="polite"><p data-q="1" style="{{ qStyle }}">{{ qText }}</p><p data-a="1" style="margin: 0; min-height: 28px; max-height: 340px; overflow: hidden; font-size: 19px; line-height: 1.5; font-weight: 700">{{ aText }}</p></div></sc-if>
 </div><sc-if value="{{ gList }}"><div style="flex: 0 1 auto; min-height: 0; overflow-y: auto; margin: 0 -6px 12px; padding: 12px 6px 4px; display: flex; flex-direction: column; gap: 8px"><sc-for list="{{ gItems }}" as="g"><button type="button" onClick="{{ g.go }}" style="flex: none; display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 6px 12px; border: 0; border-radius: 18px; background: #ffffff; color: #0F1B3D; font-family: inherit; text-align: left; cursor: pointer; box-shadow: 0 6px 16px rgba(28,52,110,.1)"><span style="{{ g.b }}">{{ g.n }}</span><span style="min-width: 0"><strong style="display: block; font-size: 16px; line-height: 1.3; font-weight: 800; letter-spacing: -0.6px">{{ g.place }}</strong><span style="display: block; font-size: 15px; line-height: 1.3; color: #0B46D6; font-weight: 700">{{ g.tx }}</span></span></button></sc-for></div></sc-if><sc-if value="{{ gTip }}"><div style="flex: 0 1 auto; min-height: 0; overflow-y: auto; margin: 0 -6px 12px; padding: 12px 6px 4px; display: flex; flex-direction: column; gap: 8px"><sc-if value="{{ hasV }}" hint-placeholder-val="{{ true }}"><div style="display: grid; gap: 8px"><sc-for list="{{ vbtns }}" as="v" hint-placeholder-count="2"><button type="button" onClick="{{ v.go }}" style="display: flex; align-items: center; gap: 12px; height: 60px; padding: 0 16px 0 6px; border: 0; border-radius: 18px; background: #ffffff; color: #0B46D6; font-family: inherit; font-size: 18px; font-weight: 700; letter-spacing: -0.6px; text-align: left; cursor: pointer; box-shadow: 0 6px 16px rgba(28,52,110,.1)"><img src="{{ v.p }}" alt="" style="width: 80px; height: 48px; border-radius: 13px; object-fit: cover; flex: none"><span style="flex: 1; white-space: nowrap">{{ v.label }} 영상</span><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><path d="M7 4.2v15.6a1 1 0 0 0 1.5.86l12.6-7.8a1 1 0 0 0 0-1.72L8.5 3.34A1 1 0 0 0 7 4.2Z" fill="#0B46D6"></path></svg></button></sc-for></div></sc-if><sc-if value="{{ noV }}" hint-placeholder-val="{{ false }}"><p style="margin: 14px 4px 0; font-size: 17px; line-height: 1.5; font-weight: 500; color: #4A5770">이렇게 말해 보세요<br><strong style="font-weight: 700; color: #0F1B3D">“금으로 하면 어떻게 보여요?”</strong></p></sc-if><sc-if value="{{ gNext }}"><button type="button" onClick="{{ gNextGo }}" style="flex: none; min-height: 52px; padding: 6px 16px; border: 0; border-radius: 18px; background: #0B46D6; color: #ffffff; font-family: inherit; font-size: 17px; line-height: 1.3; font-weight: 700; letter-spacing: -0.5px; cursor: pointer">{{ gNextT }}</button></sc-if></div></sc-if>
 <button type="button" onPointerdown="{{ micDown }}" onPointerup="{{ micUp }}" onPointercancel="{{ micUp }}" onContextmenu="{{ noMenu }}" style="{{ micStyle }}"><svg width="24" height="28" viewBox="0 0 24 28" aria-hidden="true"><rect x="7" y="1" width="10" height="16" rx="5" fill="#ffffff"></rect><path d="M3 12a9 9 0 0 0 18 0M12 21v6" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"></path></svg>{{ micLabel }}</button>
 </aside>
@@ -143,7 +143,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
 <aside style="width: 304px; flex: none; box-sizing: border-box; background: linear-gradient(180deg, #E6EEFF, #D5E2FF); border-radius: 0 30px 0 0; display: flex; flex-direction: column; padding: 14px 20px 22px">
 <img src="/_blob/9cf824c31e3b3e62a9720add67a197c7" data-face="chi_talk" alt="AI 치돌이" style="align-self: center; width: 250px; height: 244px; flex: none">
 <div style="flex: none; position: relative; margin-top: 10px; background: #ffffff; border-radius: 24px; padding: 20px 20px 22px; box-shadow: 0 10px 30px rgba(28,52,110,.08)"><svg width="30" height="18" viewBox="0 0 30 18" aria-hidden="true" style="position: absolute; left: 116px; top: -16px"><path d="M2 18L15 1L28 18Z" fill="#ffffff"></path></svg>
-<sc-if value="{{ noTalk }}"><p style="margin: 0; font-size: 21px; line-height: 1.48; font-weight: 700">{{ say }}</p><p style="margin: 10px 0 0; font-size: 20px; line-height: 1.48; font-weight: 700; color: #0B46D6">{{ ask }}</p></sc-if><sc-if value="{{ talking }}"><div aria-live="polite"><p data-q="1" style="{{ qStyle }}">{{ qText }}</p><p data-a="1" style="margin: 0; min-height: 28px; max-height: 340px; overflow: hidden; font-size: 19px; line-height: 1.5; font-weight: 700">{{ aText }}</p></div></sc-if>
+<sc-if value="{{ resting }}"><p style="margin: 0; font-size: 21px; line-height: 1.48; font-weight: 700">지금 치돌이가 쉬고 있어요.</p><p style="margin: 10px 0 0; font-size: 20px; line-height: 1.48; font-weight: 700; color: #0B46D6">톡톡 불러 주세요! 버저를 한 번 누르면 깨어나요.</p></sc-if><sc-if value="{{ waking }}"><p style="margin: 0; font-size: 21px; line-height: 1.48; font-weight: 700">치돌이를 부르고 있어요.</p><p style="margin: 10px 0 0; font-size: 20px; line-height: 1.48; font-weight: 700; color: #0B46D6">잠깐만 기다려 주세요.</p></sc-if><sc-if value="{{ woke }}"><p style="margin: 0; font-size: 21px; line-height: 1.48; font-weight: 700">네, 저 왔어요!</p><p style="margin: 10px 0 0; font-size: 20px; line-height: 1.48; font-weight: 700; color: #0B46D6">{{ holdText }}</p></sc-if><sc-if value="{{ hello }}"><p style="margin: 0; font-size: 21px; line-height: 1.48; font-weight: 700">{{ say }}</p><p style="margin: 10px 0 0; font-size: 20px; line-height: 1.48; font-weight: 700; color: #0B46D6">{{ ask }}</p></sc-if><sc-if value="{{ talking }}"><div aria-live="polite"><p data-q="1" style="{{ qStyle }}">{{ qText }}</p><p data-a="1" style="margin: 0; min-height: 28px; max-height: 340px; overflow: hidden; font-size: 19px; line-height: 1.5; font-weight: 700">{{ aText }}</p></div></sc-if>
 </div>
 <button type="button" onPointerdown="{{ micDown }}" onPointerup="{{ micUp }}" onPointercancel="{{ micUp }}" onContextmenu="{{ noMenu }}" style="{{ micStyle }}"><svg width="24" height="28" viewBox="0 0 24 28" aria-hidden="true"><rect x="7" y="1" width="10" height="16" rx="5" fill="#ffffff"></rect><path d="M3 12a9 9 0 0 0 18 0M12 21v6" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"></path></svg>{{ micLabel }}</button>
 </aside>
@@ -167,7 +167,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
 <aside style="width: 304px; flex: none; box-sizing: border-box; background: linear-gradient(180deg, #E6EEFF, #D5E2FF); border-radius: 0 30px 0 0; display: flex; flex-direction: column; padding: 14px 20px 22px">
 <img src="/_blob/3227d9adbd4833fa5706e606950e89b6" data-face="chi_listen" alt="AI 치돌이" style="align-self: center; width: 250px; height: 244px; flex: none">
 <div style="flex: none; position: relative; margin-top: 10px; background: #ffffff; border-radius: 24px; padding: 20px 20px 22px; box-shadow: 0 10px 30px rgba(28,52,110,.08)"><svg width="30" height="18" viewBox="0 0 30 18" aria-hidden="true" style="position: absolute; left: 116px; top: -16px"><path d="M2 18L15 1L28 18Z" fill="#ffffff"></path></svg>
-<sc-if value="{{ noTalk }}"><p style="margin: 0; font-size: 21px; line-height: 1.48; font-weight: 700">{{ say }}</p><p style="margin: 10px 0 0; font-size: 20px; line-height: 1.48; font-weight: 700; color: #0B46D6">{{ ask }}</p></sc-if><sc-if value="{{ talking }}"><div aria-live="polite"><p data-q="1" style="{{ qStyle }}">{{ qText }}</p><p data-a="1" style="margin: 0; min-height: 28px; max-height: 340px; overflow: hidden; font-size: 19px; line-height: 1.5; font-weight: 700">{{ aText }}</p></div></sc-if>
+<sc-if value="{{ resting }}"><p style="margin: 0; font-size: 21px; line-height: 1.48; font-weight: 700">지금 치돌이가 쉬고 있어요.</p><p style="margin: 10px 0 0; font-size: 20px; line-height: 1.48; font-weight: 700; color: #0B46D6">톡톡 불러 주세요! 버저를 한 번 누르면 깨어나요.</p></sc-if><sc-if value="{{ waking }}"><p style="margin: 0; font-size: 21px; line-height: 1.48; font-weight: 700">치돌이를 부르고 있어요.</p><p style="margin: 10px 0 0; font-size: 20px; line-height: 1.48; font-weight: 700; color: #0B46D6">잠깐만 기다려 주세요.</p></sc-if><sc-if value="{{ woke }}"><p style="margin: 0; font-size: 21px; line-height: 1.48; font-weight: 700">네, 저 왔어요!</p><p style="margin: 10px 0 0; font-size: 20px; line-height: 1.48; font-weight: 700; color: #0B46D6">{{ holdText }}</p></sc-if><sc-if value="{{ hello }}"><p style="margin: 0; font-size: 21px; line-height: 1.48; font-weight: 700">{{ say }}</p><p style="margin: 10px 0 0; font-size: 20px; line-height: 1.48; font-weight: 700; color: #0B46D6">{{ ask }}</p></sc-if><sc-if value="{{ talking }}"><div aria-live="polite"><p data-q="1" style="{{ qStyle }}">{{ qText }}</p><p data-a="1" style="margin: 0; min-height: 28px; max-height: 340px; overflow: hidden; font-size: 19px; line-height: 1.5; font-weight: 700">{{ aText }}</p></div></sc-if>
 </div>
 <button type="button" onPointerdown="{{ micDown }}" onPointerup="{{ micUp }}" onPointercancel="{{ micUp }}" onContextmenu="{{ noMenu }}" style="{{ micStyle }}"><svg width="24" height="28" viewBox="0 0 24 28" aria-hidden="true"><rect x="7" y="1" width="10" height="16" rx="5" fill="#ffffff"></rect><path d="M3 12a9 9 0 0 0 18 0M12 21v6" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"></path></svg>{{ micLabel }}</button>
 </aside>
@@ -191,7 +191,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
 <aside style="width: 304px; flex: none; box-sizing: border-box; background: linear-gradient(180deg, #E6EEFF, #D5E2FF); border-radius: 0 30px 0 0; display: flex; flex-direction: column; padding: 14px 20px 22px">
 <img src="/_blob/e9f7d7082c415423e88509218761158b" data-face="chi_point" alt="AI 치돌이" style="align-self: center; width: 250px; height: 244px; flex: none">
 <div style="flex: none; position: relative; margin-top: 10px; background: #ffffff; border-radius: 24px; padding: 20px 20px 22px; box-shadow: 0 10px 30px rgba(28,52,110,.08)"><svg width="30" height="18" viewBox="0 0 30 18" aria-hidden="true" style="position: absolute; left: 116px; top: -16px"><path d="M2 18L15 1L28 18Z" fill="#ffffff"></path></svg>
-<sc-if value="{{ noTalk }}"><p style="margin: 0; font-size: 21px; line-height: 1.48; font-weight: 700">{{ say }}</p><p style="margin: 10px 0 0; font-size: 20px; line-height: 1.48; font-weight: 700; color: #0B46D6">{{ ask }}</p></sc-if><sc-if value="{{ talking }}"><div aria-live="polite"><p data-q="1" style="{{ qStyle }}">{{ qText }}</p><p data-a="1" style="margin: 0; min-height: 28px; max-height: 340px; overflow: hidden; font-size: 19px; line-height: 1.5; font-weight: 700">{{ aText }}</p></div></sc-if>
+<sc-if value="{{ resting }}"><p style="margin: 0; font-size: 21px; line-height: 1.48; font-weight: 700">지금 치돌이가 쉬고 있어요.</p><p style="margin: 10px 0 0; font-size: 20px; line-height: 1.48; font-weight: 700; color: #0B46D6">톡톡 불러 주세요! 버저를 한 번 누르면 깨어나요.</p></sc-if><sc-if value="{{ waking }}"><p style="margin: 0; font-size: 21px; line-height: 1.48; font-weight: 700">치돌이를 부르고 있어요.</p><p style="margin: 10px 0 0; font-size: 20px; line-height: 1.48; font-weight: 700; color: #0B46D6">잠깐만 기다려 주세요.</p></sc-if><sc-if value="{{ woke }}"><p style="margin: 0; font-size: 21px; line-height: 1.48; font-weight: 700">네, 저 왔어요!</p><p style="margin: 10px 0 0; font-size: 20px; line-height: 1.48; font-weight: 700; color: #0B46D6">{{ holdText }}</p></sc-if><sc-if value="{{ hello }}"><p style="margin: 0; font-size: 21px; line-height: 1.48; font-weight: 700">{{ say }}</p><p style="margin: 10px 0 0; font-size: 20px; line-height: 1.48; font-weight: 700; color: #0B46D6">{{ ask }}</p></sc-if><sc-if value="{{ talking }}"><div aria-live="polite"><p data-q="1" style="{{ qStyle }}">{{ qText }}</p><p data-a="1" style="margin: 0; min-height: 28px; max-height: 340px; overflow: hidden; font-size: 19px; line-height: 1.5; font-weight: 700">{{ aText }}</p></div></sc-if>
 </div>
 <button type="button" onPointerdown="{{ micDown }}" onPointerup="{{ micUp }}" onPointercancel="{{ micUp }}" onContextmenu="{{ noMenu }}" style="{{ micStyle }}"><svg width="24" height="28" viewBox="0 0 24 28" aria-hidden="true"><rect x="7" y="1" width="10" height="16" rx="5" fill="#ffffff"></rect><path d="M3 12a9 9 0 0 0 18 0M12 21v6" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"></path></svg>{{ micLabel }}</button>
 </aside>
@@ -220,7 +220,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
 <aside style="width: 304px; flex: none; box-sizing: border-box; background: linear-gradient(180deg, #E6EEFF, #D5E2FF); border-radius: 0 30px 0 0; display: flex; flex-direction: column; padding: 14px 20px 22px">
 <img src="/_blob/3227d9adbd4833fa5706e606950e89b6" data-face="chi_listen" alt="AI 치돌이" style="align-self: center; width: 250px; height: 244px; flex: none">
 <div style="flex: none; position: relative; margin-top: 10px; background: #ffffff; border-radius: 24px; padding: 20px 20px 22px; box-shadow: 0 10px 30px rgba(28,52,110,.08)"><svg width="30" height="18" viewBox="0 0 30 18" aria-hidden="true" style="position: absolute; left: 116px; top: -16px"><path d="M2 18L15 1L28 18Z" fill="#ffffff"></path></svg>
-<sc-if value="{{ noTalk }}"><p style="margin: 0; font-size: 21px; line-height: 1.48; font-weight: 700">{{ say }}</p><p style="margin: 10px 0 0; font-size: 20px; line-height: 1.48; font-weight: 700; color: #0B46D6">{{ ask }}</p></sc-if><sc-if value="{{ talking }}"><div aria-live="polite"><p data-q="1" style="{{ qStyle }}">{{ qText }}</p><p data-a="1" style="margin: 0; min-height: 28px; max-height: 340px; overflow: hidden; font-size: 19px; line-height: 1.5; font-weight: 700">{{ aText }}</p></div></sc-if>
+<sc-if value="{{ resting }}"><p style="margin: 0; font-size: 21px; line-height: 1.48; font-weight: 700">지금 치돌이가 쉬고 있어요.</p><p style="margin: 10px 0 0; font-size: 20px; line-height: 1.48; font-weight: 700; color: #0B46D6">톡톡 불러 주세요! 버저를 한 번 누르면 깨어나요.</p></sc-if><sc-if value="{{ waking }}"><p style="margin: 0; font-size: 21px; line-height: 1.48; font-weight: 700">치돌이를 부르고 있어요.</p><p style="margin: 10px 0 0; font-size: 20px; line-height: 1.48; font-weight: 700; color: #0B46D6">잠깐만 기다려 주세요.</p></sc-if><sc-if value="{{ woke }}"><p style="margin: 0; font-size: 21px; line-height: 1.48; font-weight: 700">네, 저 왔어요!</p><p style="margin: 10px 0 0; font-size: 20px; line-height: 1.48; font-weight: 700; color: #0B46D6">{{ holdText }}</p></sc-if><sc-if value="{{ hello }}"><p style="margin: 0; font-size: 21px; line-height: 1.48; font-weight: 700">{{ say }}</p><p style="margin: 10px 0 0; font-size: 20px; line-height: 1.48; font-weight: 700; color: #0B46D6">{{ ask }}</p></sc-if><sc-if value="{{ talking }}"><div aria-live="polite"><p data-q="1" style="{{ qStyle }}">{{ qText }}</p><p data-a="1" style="margin: 0; min-height: 28px; max-height: 340px; overflow: hidden; font-size: 19px; line-height: 1.5; font-weight: 700">{{ aText }}</p></div></sc-if>
 </div>
 <button type="button" onPointerdown="{{ micDown }}" onPointerup="{{ micUp }}" onPointercancel="{{ micUp }}" onContextmenu="{{ noMenu }}" style="{{ micStyle }}"><svg width="24" height="28" viewBox="0 0 24 28" aria-hidden="true"><rect x="7" y="1" width="10" height="16" rx="5" fill="#ffffff"></rect><path d="M3 12a9 9 0 0 0 18 0M12 21v6" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"></path></svg>{{ micLabel }}</button>
 </aside>
@@ -244,7 +244,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
 <aside style="width: 304px; flex: none; box-sizing: border-box; background: linear-gradient(180deg, #E6EEFF, #D5E2FF); border-radius: 0 30px 0 0; display: flex; flex-direction: column; padding: 14px 20px 22px">
 <img src="/_blob/9cf824c31e3b3e62a9720add67a197c7" data-face="chi_talk" alt="AI 치돌이" style="align-self: center; width: 250px; height: 244px; flex: none">
 <div style="flex: none; position: relative; margin-top: 10px; background: #ffffff; border-radius: 24px; padding: 20px 20px 22px; box-shadow: 0 10px 30px rgba(28,52,110,.08)"><svg width="30" height="18" viewBox="0 0 30 18" aria-hidden="true" style="position: absolute; left: 116px; top: -16px"><path d="M2 18L15 1L28 18Z" fill="#ffffff"></path></svg>
-<sc-if value="{{ noTalk }}"><p style="margin: 0; font-size: 21px; line-height: 1.48; font-weight: 700">{{ curSay }}</p><p style="margin: 10px 0 0; font-size: 20px; line-height: 1.48; font-weight: 700; color: #0B46D6">영상을 보시다가 궁금한 점을 물어보세요.</p></sc-if><sc-if value="{{ talking }}"><div aria-live="polite"><p data-q="1" style="{{ qStyle }}">{{ qText }}</p><p data-a="1" style="margin: 0; min-height: 28px; max-height: 340px; overflow: hidden; font-size: 19px; line-height: 1.5; font-weight: 700">{{ aText }}</p></div></sc-if>
+<sc-if value="{{ resting }}"><p style="margin: 0; font-size: 21px; line-height: 1.48; font-weight: 700">지금 치돌이가 쉬고 있어요.</p><p style="margin: 10px 0 0; font-size: 20px; line-height: 1.48; font-weight: 700; color: #0B46D6">톡톡 불러 주세요! 버저를 한 번 누르면 깨어나요.</p></sc-if><sc-if value="{{ waking }}"><p style="margin: 0; font-size: 21px; line-height: 1.48; font-weight: 700">치돌이를 부르고 있어요.</p><p style="margin: 10px 0 0; font-size: 20px; line-height: 1.48; font-weight: 700; color: #0B46D6">잠깐만 기다려 주세요.</p></sc-if><sc-if value="{{ woke }}"><p style="margin: 0; font-size: 21px; line-height: 1.48; font-weight: 700">네, 저 왔어요!</p><p style="margin: 10px 0 0; font-size: 20px; line-height: 1.48; font-weight: 700; color: #0B46D6">{{ holdText }}</p></sc-if><sc-if value="{{ hello }}"><p style="margin: 0; font-size: 21px; line-height: 1.48; font-weight: 700">{{ curSay }}</p><p style="margin: 10px 0 0; font-size: 20px; line-height: 1.48; font-weight: 700; color: #0B46D6">영상을 보시다가 궁금한 점을 물어보세요.</p></sc-if><sc-if value="{{ talking }}"><div aria-live="polite"><p data-q="1" style="{{ qStyle }}">{{ qText }}</p><p data-a="1" style="margin: 0; min-height: 28px; max-height: 340px; overflow: hidden; font-size: 19px; line-height: 1.5; font-weight: 700">{{ aText }}</p></div></sc-if>
 </div>
 <button type="button" onPointerdown="{{ micDown }}" onPointerup="{{ micUp }}" onPointercancel="{{ micUp }}" onContextmenu="{{ noMenu }}" style="{{ micStyle }}"><svg width="24" height="28" viewBox="0 0 24 28" aria-hidden="true"><rect x="7" y="1" width="10" height="16" rx="5" fill="#ffffff"></rect><path d="M3 12a9 9 0 0 0 18 0M12 21v6" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"></path></svg>{{ micLabel }}</button>
 </aside>
@@ -346,6 +346,17 @@ function quoteOf(rows, fees, rate) {
   return { lines: lines, total: total, sum: sum, first: first, saved: total - sum, rate: rate };
 }
 function won(n) { return Math.round(n).toLocaleString('ko-KR') + '원'; }
+function readNum(n) {                          // 522500 → 오십이만 이천오백
+  n = Math.round(n); if (!n) return '영';
+  const D = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'], U = ['', '십', '백', '천'], B = ['', '만', '억', '조'], out = [];
+  for (let b = 0; n > 0; b++, n = Math.floor(n / 10000)) {
+    const g = n % 10000; if (!g) continue; let s = '';
+    for (let i = 3; i >= 0; i--) { const d = Math.floor(g / Math.pow(10, i)) % 10; if (d) s += (d === 1 && i > 0 ? '' : D[d]) + U[i]; }
+    out.unshift((b === 1 && g === 1 ? '' : s) + B[b]);
+  }
+  return out.join(' ');
+}
+function sayWon(n) { return readNum(n) + ' 원'; }
 
 // ===================== 공통 =====================
 const $ = (id) => document.getElementById(id);
@@ -637,15 +648,18 @@ const GUIDE = {
 
 // ===================== 버저로 말하기 (GPT-Live) =====================
 const ms = () => performance.now(), clamp = (x) => Math.max(0, Math.min(1, x));
+// 치돌이가 읽은 "오십이만 이천오백 원"을 자막에서는 522,500원으로 보여 줘요
+const amounts = () => { const q = quote(), l = new Set([q.sum, q.first, q.saved]); q.lines.forEach((x) => { l.add(x.price); l.add(x.pay); }); l.delete(0); return [...l].sort((a, b) => b - a); };
+const digits = (t) => { if (/원/.test(t)) amounts().forEach((n) => { t = t.replace(new RegExp('(^|[^가-힣]|\\s)' + readNum(n).replace(/\s/g, '').split('').join('\\s*') + '\\s*원', 'g'), '$1' + won(n)); }); return t; };
 const TALK = {
   state: 'off', err: '', turn: null, last: null, greeted: false, pc: null, dc: null, mic: null, tools: true, toolNote: '', log: [], sent: '', ctxTimer: 0, calls: [], active: 0,
   set(s) { if (this.state === s) return; this.state = s; redraw(); },
   vals() {
     const s = this.state, t = this.turn || this.last, c = CALL.cur;
-    const M = { off: ['버저를 누른 채 말하세요'], connecting: ['연결하고 있어요'], idle: [APP.server.toggle ? '버저를 누르고 말하세요' : '버저를 누른 채 말하세요'], listening: ['듣고 있어요', '#D92D20', '#A61B10'], thinking: ['생각하고 있어요', '#6D4AE0', '#4A2BB3'], speaking: ['눌러서 끊고 말하기', '#0E8F66', '#0A6A4B'], error: ['다시 연결하고 있어요', '#5F6C85', '#46526A'] }[s];
+    const rest = linked() && !APP.demo && !t, hold = APP.server.toggle ? '버저를 누르고 말하세요' : '꾹 누른 채 말하세요', M = { off: ['버저를 한 번 누르세요'], connecting: ['깨우고 있어요', '#5F6C85', '#46526A'], idle: [hold], listening: ['듣고 있어요', '#D92D20', '#A61B10'], thinking: ['생각하고 있어요', '#6D4AE0', '#4A2BB3'], speaking: ['눌러서 끊고 말하기', '#0E8F66', '#0A6A4B'], error: ['다시 연결하고 있어요', '#5F6C85', '#46526A'] }[s];
     const wait = c && c.state === '대기', come = c && c.state === '가는 중';
     return {
-      talking: !!t, noTalk: !t, qText: t ? t.q : '', aText: t ? t.a.slice(0, t.done ? undefined : t.shown) : '', qStyle: this.qStyle(t),
+      talking: !!t, noTalk: !t, resting: rest && s === 'off', waking: rest && s === 'connecting', woke: rest && s === 'idle' && !!this.woke, hello: !t && !(rest && (s === 'off' || s === 'connecting' || (s === 'idle' && this.woke))), holdText: APP.server.toggle ? '이제 버저를 누르고 말씀해 주세요.' : '이제 버저를 꾹 누른 채 말씀해 주세요.', qText: t ? t.q : '', aText: t ? digits(t.a.slice(0, t.done ? undefined : t.shown)) : '', qStyle: this.qStyle(t),
       micLabel: M[0], micStyle: `margin-top: auto; display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; height: 68px; flex: none; border: 0; background: linear-gradient(180deg, ${M[1] || '#1C5BF5'}, ${M[2] || '#0838B8'}); color: #ffffff; border-radius: 999px; font-family: inherit; font-size: 20px; font-weight: 700; letter-spacing: -0.4px; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: 0 10px 22px rgba(11,70,214,.3)`,
       micDown: (e) => { e.preventDefault(); try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {} press(true); }, micUp: () => press(false),
       noMenu: (e) => e.preventDefault(), explain: () => this.explain(), callPress: () => CALL.press(), callOn: !!c, callLabel: come ? '실장님이 오고 있어요' : wait ? '부르는 중 · 취소' : '실장님 부르기',
@@ -655,7 +669,7 @@ const TALK = {
   qStyle(t) { return `margin: 0 0 8px; font-size: 16px; line-height: 1.45; font-weight: 500; color: #4A5770; display: ${t && t.q ? 'block' : 'none'}`; },
   // ---- 연결 ----
   send(ev) { if (this.dc && this.dc.readyState === 'open') this.dc.send(JSON.stringify(ev)); },
-  say(content) { if (this.state !== 'idle') return false; this.newTurn('안내'); this.send({ type: 'session.instructions.append', delegation_id: null, content: '지금 바로 말해. ' + content }); this.turn.t0 = ms(); this.set('thinking'); this.armTimeout(); return true; },
+  say(content) { if (this.state !== 'idle') return false; this.gate = null; this.hearing(true); this.newTurn('안내'); this.send({ type: 'session.instructions.append', delegation_id: null, content: '지금 바로 말해. ' + content }); this.turn.t0 = ms(); this.set('thinking'); this.armTimeout(); return true; },
   tell(content) {                                 // 화면을 눌러서 고른 부분을 바로 설명 (말하는 중이면 끊고)
     if (!linked() || APP.demo) return;
     if (this.state === 'speaking' || this.state === 'thinking') { const keep = { ...GUIDE }; this.interrupt(); clearTimeout(GUIDE.t); Object.assign(GUIDE, { cur: keep.cur, topic: keep.topic, choosing: keep.choosing, offer: null }); this.hush = ms() + 350; }
@@ -665,7 +679,7 @@ const TALK = {
     if (this.state !== 'off' && this.state !== 'error') return;
     if (!linked()) { openSetup(); return; }
     if (APP.demo) { toast('직원용 화면에서 환자를 고르고 "상담 열기"를 눌러 주세요.', 5000); return; }
-    clearTimeout(this.retry); this.closePc(); this.set('connecting'); const my = this.seq = (this.seq || 0) + 1;
+    clearTimeout(this.retry); this.closePc(); if (this.state === 'off') { this.woke = true; this.last = null; } this.set('connecting'); const my = this.seq = (this.seq || 0) + 1;
     try {
       if (!this.actx) this.actx = new (window.AudioContext || window.webkitAudioContext)(); this.actx.resume();
       if (!this.mic || !this.mic.active) { this.mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).catch((e) => { throw Object.assign(new Error('마이크를 쓸 수 없어요. 주소창 왼쪽에서 마이크를 허용해 주세요.'), { fatal: true }); }); this.anM = this.analyser(this.mic); }
@@ -674,7 +688,7 @@ const TALK = {
       p.ontrack = (e) => { $('remote').srcObject = e.streams[0]; $('remote').play().catch(() => {}); this.anR = this.analyser(e.streams[0]); };
       p.addTrack(track, this.mic);
       const ch = this.dc = p.createDataChannel('oai-events'); let up = false;
-      const ready = () => { if (up || p !== this.pc) return; up = true; this.sent = ''; this.active = ms(); this.set('idle'); this.recap(); this.context(); GUIDE.flow().forEach((x) => this.send({ type: 'session.instructions.append', delegation_id: null, content: x }));
+      const ready = () => { if (up || p !== this.pc) return; up = true; this.sent = ''; this.active = ms(); this.set('idle'); this.recap(); this.context(); [...GUIDE.flow(), ...this.reading()].forEach((x) => this.send({ type: 'session.instructions.append', delegation_id: null, content: x }));
         const wait = this.pending; this.pending = ''; const first = !this.greeted; this.greeted = true;
         if (wait) this.say(wait); else if (first) { GUIDE.overview(); this.say('아래 인사말을 그대로 말해. 다른 말은 덧붙이지 마.\n"' + APP.server.greeting + (GUIDE.items.length ? ` 치료할 곳은 ${GUIDE.items.length}군데예요. 어느 부분부터 설명해 드릴까요?` : '') + '"'); } };
       ch.onopen = () => setTimeout(ready, 4000);
@@ -688,7 +702,7 @@ const TALK = {
       await p.setRemoteDescription({ type: 'answer', sdp: r.answer });
     } catch (e) { if (my === this.seq) this.fail(e.message, e.fatal); }
   },
-  closePc() { try { this.send({ type: 'session.close' }); } catch (e) {} const { pc, dc } = this; this.pc = this.dc = this.anR = null; try { dc && dc.close(); } catch (e) {} try { pc && pc.close(); } catch (e) {} if (this.track) this.track.enabled = false; },
+  closePc() { this.gate = null; clearTimeout(this.relT); this.relT = 0; this.pressing = false; this.hearing(true); try { this.send({ type: 'session.close' }); } catch (e) {} const { pc, dc } = this; this.pc = this.dc = this.anR = null; if (dc) dc.onmessage = dc.onopen = null; $('remote').srcObject = null; setTimeout(() => { try { dc && dc.close(); } catch (e) {} try { pc && pc.close(); } catch (e) {} }, dc && dc.readyState === 'open' ? 400 : 0); if (this.track) this.track.enabled = false; },
   stop() { this.seq = (this.seq || 0) + 1; clearTimeout(this.retry); clearTimeout(this.thinkT); this.closePc(); this.turn = this.last = null; if (this.mic) { this.mic.getTracks().forEach((t) => t.stop()); this.mic = null; } this.set('off'); },
   fail(m, fatal) { this.err = m; console.warn(m); this.closePc(); this.turn = null; toast(m, 6000); this.fails = (this.fails || 0) + 1; if (fatal || this.fails > 3) { this.fails = 0; this.set('off'); return; } this.set('error'); this.retry = setTimeout(() => this.start(), 5000); },
   analyser(st) { const a = this.actx.createAnalyser(); a.fftSize = 1024; a.smoothingTimeConstant = .25; this.actx.createMediaStreamSource(st).connect(a); return a; },
@@ -703,20 +717,28 @@ const TALK = {
     if (!this.dc || t === this.sent) return; this.sent = t; clearTimeout(this.ctxTimer);
     this.ctxTimer = setTimeout(() => this.send({ type: 'session.thinking.append', delegation_id: null, content: t }), 500);
   },
+  reading() {                                     // 한 번에 보낼 수 있는 길이에 맞춰 나눠 보내요
+    const l = amounts().map((n) => `${won(n)} = "${sayWon(n)}"`), out = [];
+    for (let i = 0; i < l.length; i += 6) out.push(`[금액 읽는 법] 금액을 말할 때는 따옴표 안의 한글을 한 글자도 빼지 말고 그대로 읽어. "만"을 절대 빠뜨리지 마. ${l.slice(i, i + 6).join(', ')}. 지금은 대답하지 말고 기억만 해.`);
+    return out;
+  },
   recap() { if (this.log.length) this.send({ type: 'session.thinking.append', delegation_id: null, content: ('앞에서 나눈 대화: ' + this.log.slice(-6).map((x) => `환자: ${x.q} / 치돌이: ${x.a}`).join(' | ')).slice(-700) }); },
   explain() { if (this.state === 'speaking') this.interrupt(); if (this.state === 'off') { this.start(); return; } if (now === 'Chart' && GUIDE.cur != null) { this.say(GUIDE.prompt(GUIDE.cur)); return; } if (now === 'Chart' && GUIDE.choosing && GUIDE.items.length) { this.say(`치료할 곳이 ${GUIDE.items.length}군데라고 말하고 "어느 부분부터 설명해 드릴까요?"라고만 물어봐.`); return; } this.say(`지금 화면(${SCREEN_LABEL[now]})의 내용을 환자에게 두세 문장으로 설명하고, 이해됐는지 한 가지만 물어봐.`); },
   // ---- 한 번의 질문과 답 ----
-  newTurn(mode) { this.turn = { mode, q: '', a: '', t0: 0, first: '', err: '', shown: 0, frags: [], audio0: 0, topic: null, g: { offer: GUIDE.offer, nx: GUIDE.next(), cur: GUIDE.cur } }; this.last = null; this.done = false; this.quiet = 0; this.voiced = false; this.out = 0; this.active = ms(); },
-  paint() { const e = SCREENS[now] && SCREENS[now].el, t = this.turn; if (!e || !t) return; const q = e.querySelector('[data-q]'), a = e.querySelector('[data-a]'); if (!q || !a) { redraw(); return; } q.textContent = t.q; q.style.display = t.q ? 'block' : 'none'; a.textContent = t.a.slice(0, t.shown); a.scrollTop = a.scrollHeight; },
+  newTurn(mode) { this.woke = false; this.turn = { mode, q: '', a: '', t0: 0, first: '', err: '', shown: 0, frags: [], audio0: 0, topic: null, g: { offer: GUIDE.offer, nx: GUIDE.next(), cur: GUIDE.cur } }; this.last = null; this.done = false; this.quiet = 0; this.voiced = false; this.out = 0; this.active = ms(); },
+  paint() { const e = SCREENS[now] && SCREENS[now].el, t = this.turn; if (!e || !t) return; const q = e.querySelector('[data-q]'), a = e.querySelector('[data-a]'); if (!q || !a) { redraw(); return; } q.textContent = t.q; q.style.display = t.q ? 'block' : 'none'; a.textContent = digits(t.a.slice(0, t.shown)); a.scrollTop = a.scrollHeight; },
   armTimeout() { clearTimeout(this.thinkT); this.thinkT = setTimeout(() => { if (this.state === 'thinking' && this.turn && !this.voiced) { this.turn.err = this.turn.err || '응답 없음'; this.finish(); } }, 15000); },
   onEvent(ev) {
     const t = ev.type || '';
-    if (t === 'session.input_transcript.delta') { if (this.turn && this.turn.mode === '음성') { this.turn.q += ev.delta || ''; this.paint(); GUIDE.user(this.turn.q); } }
+    if (t === 'session.input_transcript.delta') { if (this.turn && this.turn.mode === '음성') { this.turn.q += ev.delta || ''; this.paint(); if (this.state !== 'listening') GUIDE.user(this.turn.q); } }
     else if (t === 'session.output_transcript.delta') {
-      if (this.state === 'listening' || ms() < (this.hush || 0)) return;
+      if (this.state === 'listening') { if (ms() - this.pressAt > 700) this.cut = true; return; }      // 환자가 말하는 중에 나온 말은 버려요
+      if (this.gate) { this.gate.buf.push(ev); return; }
+      if (ms() < (this.hush || 0)) return;
       this.out = ms(); if (!this.turn) { if (this.state !== 'idle') return; this.newTurn('이어서'); this.turn.t0 = ms(); this.set('thinking'); }
       if (typeof ev.start_ms === 'number') this.turn.frags.push({ t: ev.start_ms, n: (ev.delta || '').length }); this.turn.a += ev.delta || '';
     }
+    else if (t === 'session.instructions.appended') { if (this.gate && ev.client_event_id === this.gate.id) this.gate.buf = []; }
     else if (t === 'response.event') this.onTool(ev.event || {});
     else if (t === 'session.closed') { if (this.pc) { this.closePc(); this.turn = null; this.set('off'); } }
     else if (t === 'error') { const m = (ev.error && (ev.error.message || ev.error.code)) || 'error'; this.err = m; console.warn('live error', ev); if (this.turn) this.turn.err = m; }
@@ -727,7 +749,8 @@ const TALK = {
   },
   async flush() {
     clearTimeout(this.flushT); const list = this.calls.splice(0); if (!list.length) return;
-    for (const c of list) { let a = {}; try { a = JSON.parse(c.arguments || '{}'); } catch (x) {} let out; try { out = await this.tool(c.name, a); } catch (x) { out = { ok: false, message: x.message }; } this.send({ type: 'response.item.create', item: { type: 'function_call_output', call_id: c.call_id, output: JSON.stringify(out) } }); }
+    const early = this.state === 'listening'; if (early) this.cut = true;
+    for (const c of list) { let a = {}; try { a = JSON.parse(c.arguments || '{}'); } catch (x) {} let out; try { out = early ? { ok: false, message: '환자가 아직 말하는 중이야. 아무 말도 하지 말고 끝까지 들어.' } : await this.tool(c.name, a); } catch (x) { out = { ok: false, message: x.message }; } this.send({ type: 'response.item.create', item: { type: 'function_call_output', call_id: c.call_id, output: JSON.stringify(out) } }); }
     this.send({ type: 'response.create' });
   },
   async tool(name, a) {
@@ -740,7 +763,7 @@ const TALK = {
       const r = await call('discount', { pid: APP.patient.id });
       if (!r.extra) return { ok: true, extra: false, message: '더 안내할 추가 할인은 없어요. 비용은 실장님과 상의할 수 있다고 안내해.' };
       APP.patient.rate = r.rate; jump('Quote'); redraw(); const q = quote();
-      return { ok: true, extra: true, message: `원장님이 허락하신 ${r.rate}% 할인으로 다시 계산했어요. 모두 합하면 ${won(q.sum)}이에요. 건강보험 치료는 할인되지 않아요.` };
+      return { ok: true, extra: true, message: `원장님이 허락하신 ${r.rate}% 할인으로 다시 계산했어요. ${q.lines.filter((x) => x.rate).map((x) => `${x.place} ${x.name} ${sayWon(x.pay)}`).join(', ')}. 모두 합하면 ${sayWon(q.sum)}이에요. 금액은 적힌 한글 그대로 읽어. 건강보험 치료는 할인되지 않아요.` };
     }
     return { ok: false, message: '없는 기능이에요.' };
   },
@@ -757,25 +780,35 @@ const TALK = {
     this.set(this.dc && this.dc.readyState === 'open' ? 'idle' : 'off');
   },
   interrupt() { if (this.turn) { this.turn.err = this.turn.err || '중간에 끊음'; this.finish(); } },
+  hearing(on) { $('remote').muted = !on; },          // 버저를 누르는 동안 치돌이 소리를 꺼요
   press() {
     if (this.pressing) return;
+    if (this.relT) { clearTimeout(this.relT); this.relT = 0; this.pressing = true; return; }      // 버저가 살짝 떨어졌다 붙은 건 계속 누른 걸로 봐요
     if (this.state === 'off') { this.start(); return; }
     if (this.state === 'speaking' || this.state === 'thinking') this.interrupt();
     if (this.state !== 'idle') return;
-    this.pressing = true; this.pressAt = ms(); this.newTurn('음성'); this.actx.resume(); this.track.enabled = true; this.set('listening');
-    clearTimeout(this.maxT); this.maxT = setTimeout(() => this.release(), 40000);
+    this.gate = null; this.cut = false; this.hearing(false); this.pressing = true; this.pressAt = ms(); this.newTurn('음성'); this.actx.resume(); this.track.enabled = true; this.set('listening');
+    clearTimeout(this.maxT); this.maxT = setTimeout(() => this.release(), 180000);
   },
   release() {
-    if (!this.pressing) return; this.pressing = false; clearTimeout(this.maxT); const held = ms() - this.pressAt;
-    setTimeout(() => {
-      if (this.track) this.track.enabled = false; if (this.state !== 'listening') return;
-      if (held < 450) { this.turn = null; this.set('idle'); toast('버저를 누르고 있는 동안 말씀해 주세요'); return; }
-      this.turn.t0 = ms(); this.set('thinking'); this.armTimeout();
+    if (!this.pressing) return; this.pressing = false; const held = ms() - this.pressAt;
+    this.relT = setTimeout(() => {
+      this.relT = 0; clearTimeout(this.maxT); if (this.track) this.track.enabled = false; if (this.state !== 'listening') { this.hearing(true); return; }
+      if (held < 450) { this.turn = null; this.hearing(true); this.set('idle'); toast('버저를 누르고 있는 동안 말씀해 주세요'); return; }
+      const cut = this.cut || this.level(this.anR) > .03, id = 'release_' + Math.round(ms()); this.cut = false;
+      this.gate = cut ? { id, buf: [], at: ms(), quiet: 0 } : null; if (!cut) this.hearing(true);
+      this.turn.t0 = ms(); this.set('thinking'); this.armTimeout(); if (this.turn.q) GUIDE.user(this.turn.q);
+      this.send({ type: 'session.instructions.append', event_id: id, delegation_id: null, content: '환자가 버저를 뗐어. 환자 말이 이제 끝났어. ' + (cut ? '환자가 말하는 동안 네가 한 말은 들리지 않았으니, 환자가 한 말 전체를 바탕으로 처음부터 다시 대답해.' : '환자가 한 말 전체에 지금 바로 대답해.') });
     }, 280);
   },
   // ---- 매 순간: 입 모양, 말이 끝났는지 ----
   frame() {
-    const t = ms(), r = this.level(this.anR), s = this.state;
+    const t = ms(), r = this.level(this.anR), s = this.state, G = this.gate;
+    if (G) {                                       // 일찍 나온 말이 멈출 때까지 기다렸다가 소리를 켜요
+      if (r < .03) { if (!G.quiet) G.quiet = t; } else G.quiet = 0;
+      if ((G.quiet && t - G.quiet > 200) || t - G.at > 2500) { this.gate = null; this.hearing(true); G.buf.forEach((e) => this.onEvent(e)); }
+      return;
+    }
     if (s === 'thinking' && r > .12 && this.turn) { if (!this.voiced) { this.voiced = true; this.turn.audio0 = t; this.turn.first = Math.round(t - this.turn.t0); clearTimeout(this.thinkT); } this.set('speaking'); }
     if (s === 'speaking' && this.turn) {
       const u = this.turn, F = u.frags, el = t - u.audio0 + 150; let n = 0;
@@ -783,10 +816,11 @@ const TALK = {
       n = Math.min(u.a.length, Math.max(u.shown, n)); if (n !== u.shown) { u.shown = n; this.paint(); GUIDE.hear(u.a.slice(0, n)); }
     }
     if (s === 'speaking') { if (r < .03) { if (!this.quiet) this.quiet = t; const F = this.turn ? this.turn.frags : [], more = F.length && t - this.turn.audio0 < F[F.length - 1].t - F[0].t; if (t - this.out > 900 && t - this.quiet > (more ? 3500 : 1100)) this.finish(); } else this.quiet = 0; }
-    if (s === 'idle' && this.dc && t - this.active > (APP.server.idleMinutes || 5) * 60000) { this.closePc(); this.set('off'); }
     if (this.last && t - this.active > 20000 && (s === 'idle' || s === 'off')) { this.last = null; redraw(); }
+    if (this.woke && s === 'idle' && t - this.active > 30000) { this.woke = false; redraw(); }
     const img = SCREENS[now] && SCREENS[now].el.querySelector('[data-face]');
     if (img) {
+      const z = s === 'off' && linked() && !APP.demo ? 'grayscale(.7) opacity(.75)' : ''; if (img.style.filter !== z) img.style.filter = z;
       const base = img.getAttribute('data-face'); let f = base;
       if (s === 'speaking') { if (!this.mouthAt || t - this.mouthAt > 90) { this.mouth = r > .1; this.mouthAt = t; } f = this.mouth ? 'chi_talk' : 'chi_idle'; } else if (s === 'listening') f = 'chi_listen'; else if (s === 'thinking') f = 'chi_idle';
       const u = IMG[FACES[f]]; if (img.src !== u) img.src = u;
@@ -810,6 +844,15 @@ addEventListener('blur', () => { if (!APP.server.toggle) TALK.release(); });
 let padDown = false;
 function pads() { let d = false; for (const p of (navigator.getGamepads ? navigator.getGamepads() : [])) if (p && p.buttons.some((b) => b.pressed)) d = true; if (d !== padDown) { padDown = d; press(d); } }
 (function loop() { pads(); TALK.frame(); requestAnimationFrame(loop); })();
+// 요금 아끼기: 쉬는 시간이 지나거나, 화면이 1분 넘게 가려져 있거나, 창을 닫으면 AI 연결을 끊어요 (가려진 탭에서도 돌아가요)
+let hiddenAt = 0; document.addEventListener('visibilitychange', () => { hiddenAt = document.hidden ? ms() : 0; });
+setInterval(() => {
+  if (!TALK.pc || TALK.pressing || TALK.state === 'connecting') return;
+  const rest = ms() - Math.max(TALK.active || 0, TALK.out || 0), limit = (APP.server.idleMinutes || 5) * 60000;
+  if (rest > limit || (hiddenAt && ms() - hiddenAt > 60000 && rest > 60000)) { TALK.closePc(); TALK.turn = TALK.last = null; TALK.woke = false; TALK.set('off'); }
+}, 5000);
+addEventListener('pagehide', () => TALK.closePc());
+stage.addEventListener('pointerdown', (e) => { if (e.target.closest('[data-face]') && PATIENT_SCREENS[now] && TALK.state === 'off') TALK.press(); });      // 쉬는 치돌이를 톡 건드려도 깨어나요
 
 // ===================== 데스크 알림 =====================
 const DESK = {
